@@ -30,6 +30,21 @@ Use this when choosing APIs/MCP tools. Prefer the left column when available.
 
 Use the verdict definitions in [fact-check](../SKILL.md#verification-process).
 
+## Recover from a lookup or passage miss
+
+1. Reuse the DOI, PaperKit ID, or Zotero item key already returned for the
+   source. If a guessed citekey or filename misses, look up the DOI or exact
+   title before concluding the library lacks the item.
+2. If the paper is indexed but ranked passages miss the claim, open the
+   section map and read the relevant pages. Search published wording and
+   variants of the values separately. A range in the manuscript may be
+   reported as two values in the source. Use the abstract to locate the result
+   and inspect the linked figure or table when the denominator is unclear.
+3. If indexed text is incomplete, use the publisher's full HTML or PDF, or
+   ask PaperKit to acquire the paper by DOI. Read only the relevant pages or
+   excerpts when the whole file is too large for the model. State which source
+   and sections were available and which retrieval routes failed.
+
 ## Summarise studies
 
 | Need | Prefer | Fallback |

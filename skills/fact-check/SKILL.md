@@ -24,7 +24,9 @@ citation, reviewer comment, search hit, or fluent summary is a lead to investiga
    identify the authoritative output, input version, and analysis code.
 3. Read the direct evidence. Use PaperKit when available, otherwise accessible
    full text, tables, figures, supplements, or project outputs. Record the page,
-   section, table, figure, or artifact path beside each check. Abstracts and
+   section, table, figure, or artifact path beside each check. If a lookup or
+   passage search misses, use the [recovery steps](references/tool-map.md#recover-from-a-lookup-or-passage-miss)
+   before downgrading access or changing the claim. Abstracts and
    snippets cannot verify detailed methods or quantitative claims.
 4. Identify whose finding it is: this study's result, the source authors'
    interpretation, cited background, a review's synthesis, or your inference.
