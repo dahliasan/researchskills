@@ -112,6 +112,8 @@ def main(argv=None):
                     help='term whose existing italics must not change (repeatable)')
     ap.add_argument('--allow-plain-citations', action='store_true',
                     help='allow citation-like text that matches no existing field')
+    ap.add_argument('--accept-existing', action='store_true',
+                    help='accept all existing tracked changes before applying this run as clean single-layer revisions')
     ap.add_argument('--seed', type=int, default=0)
     args = ap.parse_args(argv)
 
@@ -124,6 +126,9 @@ def main(argv=None):
 
     original = read_xml(args.src)
     tree = read_xml(args.src)
+    if args.accept_existing:
+        accept_all(original)
+        accept_all(tree)
     lib, reusable = field_library(tree)
     plain_cites = []
     for edit in edits:

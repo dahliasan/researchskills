@@ -31,13 +31,25 @@ idea per sentence/paragraph where practical; no filler or stacked hedges;
 define study-specific terms at first use; follow local journal and project
 conventions over generic preferences.
 
+- **No colon-explainer sentences:** avoid `Clause: explanation` constructions in
+  body prose; split into two sentences or use a causal connector instead.
+- **Plain, conservative wording:** prefer direct empirical terms over loaded or
+  connotative nouns and adjectives when data only support count comparisons
+  (for example, "larger proportional increases" rather than "rapid expansion"
+  across sparse survey intervals), and use conservative interpretive verbs
+  ("suggests" rather than "indicates") for observational patterns.
+
 ## Section boundaries and epistemic discipline
 
 - **IMRaD separation:** state inclusion thresholds, definitions, data sources,
   and analytical rules once in Methods without repeating them in Results. Keep
   Results strictly to the study's own empirical findings, and move
-  prior-literature comparisons or historical context to Discussion. In
-  Discussion, distinguish underlying drivers (for example, prey shifts or
+  prior-literature comparisons or historical context to Discussion. Even when
+  applying paragraph-structure frameworks, keep Results paragraphs strictly
+  descriptive rather than adding evaluative summary leads. Do not introduce a
+  study's own newly reported dataset or survey year in the Introduction before
+  Aims or Methods introduce it (refer to "the last published survey" instead).
+  In Discussion, distinguish underlying drivers (for example, prey shifts or
   immigration) from the measured outcomes they affect (for example, survival
   or recruitment).
 - **Preserve epistemic boundaries:** when cleaning internal notes, caveats, or

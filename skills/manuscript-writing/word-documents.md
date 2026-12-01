@@ -21,8 +21,10 @@ editing script. Earlier sessions each rebuilt one from scratch, which was slow
 and produced coarse, paragraph-sized changes.
 
 ```bash
-python scripts/track_edit.py IN.docx OUT.docx --edits edits.json --author "Name"
+python scripts/track_edit.py IN.docx OUT.docx --edits edits.json --author "Name" [--accept-existing]
 ```
+
+Pass `--accept-existing` when the user asks for clean single-layer tracked changes on top of accepted changes (accepts all existing revisions in memory before applying this run and verifies that rejecting this run restores the accepted baseline).
 
 `edits.json` is a list of `{"find": "text in exactly one paragraph", "text": "whole new paragraph"}`
 objects. `find` matches the paragraph with all tracked changes accepted. Write
@@ -66,10 +68,7 @@ fields before re-running `link_xrefs.py`, then verify `0` empty `_Ref` bookmarks
 found.`). Remind the user to update fields in Word (select all, F9) after
 reordering figures.
 
-**Model fallback.** If you find yourself struggling with the technical `.docx`
-work (OOXML structure, tracked changes, embedded figures, comments or citation
-fields), write the edit list and delegate the `.docx` step to an Opus 5.5
-sub-agent.
+**Model fallback.** Any model can run the deterministic `scripts/track_edit.py` CLI directly. If you find yourself struggling with complex raw OOXML surgery (equations, comments, embedded figures, or broken citation fields), write the edit list and delegate that `.docx` step to a Claude model.
 
 ## OOXML integrity, comments, equations, and navigation
 
@@ -89,4 +88,5 @@ When modifying `.docx` XML directly (accept-all, rebasing, re-anchoring comments
 - When checking a file in Word by AppleScript, open a scratch copy and address it by name (`document "copy.docx"`), never `active document`, which may be another manuscript the user has open.
 - `close` always saves (`saving yes`), so the user's unsaved work is kept. If Word shows a dialog (for example a OneDrive conflict), stop and tell the user rather than retrying.
 - Documents opened from OneDrive or SharePoint report a URL as their full name; the helper falls back to matching the file name.
+- For `.docx` files inside cloud-synced folders (such as OneDrive File Provider), write to a temporary file and atomically replace (`mv`) rather than overwriting in place so the sync provider detects the update, and remind the user to close and reopen the file on other devices to clear local cache.
 - On other platforms, ask the user to close the document before editing.

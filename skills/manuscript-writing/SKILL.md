@@ -150,8 +150,8 @@ supports the same claim; preserve project cite syntax. Detail:
 it, confirm it is the current draft (newest in its folder and the one open in
 Word), save and close it before reading, edit the file now on disk, then reopen
 it. Write tracked changes with the shared tool `scripts/track_edit.py`; don't
-write a new OOXML script. If you find yourself struggling with the technical
-`.docx` work, delegate that step to an Opus 5.5 sub-agent. Detail:
+write a new OOXML script. If you find yourself struggling with complex raw
+OOXML surgery, delegate that step to a Claude model. Detail:
 [word-documents.md](word-documents.md).
 
 **Statistical honesty.** Report uncertainty; distinguish absence of evidence

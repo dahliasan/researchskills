@@ -98,36 +98,43 @@ class ManuscriptValidator:
             if pattern.search(line):
                 self.add(number, "BLOCKER", "unresolved_placeholder", "Resolve or explicitly retain this placeholder before submission.", line)
 
+    CITATION_PAREN_RE = re.compile(r"\((?=[^()]*\b(?:1[6-9]|20)\d{2}[a-z]?\b)[^()]*\)")
+
     def check_punctuation(self) -> None:
         for number, _, line in self.iter_prose():
             if "—" in line:
                 severity = "WARNING" if self.house_style else "INFO"
                 self.add(number, severity, "em_dash", "Check whether a conjunction or sentence break states the relationship more clearly.", line)
-            if ";" in re.sub(r"\[@[^\]]+\]", "", line):
+            cleaned = re.sub(r"\([^()]*\)", "", re.sub(r"\[@[^\]]+\]", "", line))
+            if ";" in cleaned:
                 severity = "WARNING" if self.house_style else "INFO"
                 self.add(number, severity, "semicolon", "Check whether the sentence contains two ideas that should be separated.", line)
 
     def check_acronyms(self) -> None:
         defined: set[str] = set(self.COMMON_ACRONYMS)
-        definition_re = re.compile(r"(?:[A-Za-z][A-Za-z -]{2,})\s*\(([A-Z][A-Z0-9-]{1,})\)")
+        definition_re = re.compile(r"(?:[A-Za-z][A-Za-z /-]{2,})\s*\(([A-Z][A-Z0-9-]{1,})(?:[;,][^)]*)?\)")
         for number, _, line in self.iter_prose():
             for acronym in definition_re.findall(line):
                 defined.add(acronym)
-            for acronym in self.ACRONYM_RE.findall(line):
-                if acronym not in defined and not acronym.isdigit():
+            cleaned = self.CITATION_PAREN_RE.sub("", line)
+            for acronym in self.ACRONYM_RE.findall(cleaned):
+                if acronym not in defined and not acronym.isdigit() and not re.fullmatch(r"S\d+", acronym):
                     self.add(number, "WARNING", "acronym_undefined", f"Define '{acronym}' at first use or add it to the accepted project list.", line)
                     defined.add(acronym)
 
     def check_weak_phrasing(self) -> None:
-        patterns = {
+        line_patterns = {
             "weak_conducted": (re.compile(r"\b(?:was|were|is|are|been) conducted\b|\bcarried out\b", re.I), "Use the concrete action, such as sampled, measured, fitted, or tested."),
             "throat_clearing": (re.compile(r"\b(it is important to note that|it should be noted that|in order to)\b", re.I), "State the claim or action directly."),
-            "stacked_hedge": (re.compile(r"\b(may|might|could|possibly|perhaps)\b.*\b(may|might|could|possibly|perhaps)\b", re.I), "Use one calibrated hedge unless the sentence distinguishes separate uncertainties."),
         }
+        stacked_hedge = re.compile(r"\b(may|might|could|possibly|perhaps)\b.*\b(may|might|could|possibly|perhaps)\b", re.I)
         for number, _, line in self.iter_prose():
-            for rule, (pattern, message) in patterns.items():
+            for rule, (pattern, message) in line_patterns.items():
                 if pattern.search(line):
                     self.add(number, "WARNING", rule, message, line)
+            for sent in re.split(r"(?<=[.!?])\s+", line):
+                if stacked_hedge.search(sent):
+                    self.add(number, "WARNING", "stacked_hedge", "Use one calibrated hedge unless the sentence distinguishes separate uncertainties.", sent)
 
     def check_section_boundaries(self) -> None:
         result_interpretation = re.compile(r"\b(this suggests|this may indicate|likely because|may reflect|implication|mechanism)\b", re.I)
