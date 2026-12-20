@@ -256,7 +256,7 @@ Before `sbatch`:
 
 | Need | Skill |
 |------|--------|
-| Editing or moving files on Dayhoff (write over ssh, never through the sshfs mount) | `dayhoff-remote-edits` |
+| Editing or moving files on Dayhoff (write over ssh, never through the sshfs mount) | `dayhoff-remote-edits` (private pack, if installed) |
 | SSH, VPN, ProxyJump | `dahlias-fleet` → `ssh-fleet.md` |
 | R script style | `r-human-code` |
 | Local R editor env | `r-editor-setup` |

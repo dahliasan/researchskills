@@ -1,7 +1,7 @@
 #!/bin/bash
-# Link the Dayhoff skills and job tools from this private clone into the home
+# Link the Dayhoff skill and job tools from this private clone into the home
 # folder. Run on Dayhoff after cloning or pulling researchskills into ~/researchskills.
-# Only the Dayhoff skills are linked, and the clone and ~/bin are private to you.
+# Only the Dayhoff skill is linked, and the clone and ~/bin are private to you.
 set -euo pipefail
 repo=$(cd "$(dirname "$(readlink -f "$0")")/../../.." && pwd)
 chmod -R go-rwx "$repo"
@@ -11,8 +11,9 @@ for tool in dsub dsub-size slurm-usage; do
 done
 for dir in ~/.claude/skills ~/.codex/skills; do
 	mkdir -p "$dir"
-	for skill in dayhoff-slurm dayhoff-remote-edits; do
-		ln -sfn "$repo/skills/$skill" "$dir/$skill"
-	done
+	ln -sfn "$repo/skills/dayhoff-slurm" "$dir/dayhoff-slurm"
+	# Moved to the private pack; drop the old link into this clone.
+	old="$dir/dayhoff-remote-edits"
+	[[ -L $old && $(readlink "$old") == "$repo/"* ]] && rm "$old" || true
 done
 echo "linked: $(ls ~/bin | tr '\n' ' ')"

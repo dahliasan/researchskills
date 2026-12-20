@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Move `research-mcp` and `dayhoff-remote-edits` to the private pack: both are
+  tied to private hosts and paths.
+- Install `research-mode` globally. `figure-design`, `manuscript-submission` and
+  `research-red-team` already route to it.
 - Add `manuscript-council`: three reviewers, one model per provider, each
   with a lens fitted to the paper, give coauthor-style feedback merged into one
   memo with readiness scores and review rounds. Adapted from the `council`
