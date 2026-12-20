@@ -1,5 +1,6 @@
 # Symlinked to ~/.agents/skills, ~/.cursor/skills, ~/.claude/skills, ~/.codex/skills
 # Refresh: ./scripts/link-global.sh
+research-mode
 manuscript-writing
 figure-design
 ggplot-maps
