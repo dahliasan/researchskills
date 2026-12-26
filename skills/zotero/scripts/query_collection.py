@@ -360,43 +360,17 @@ def resolve_collection_ids_sqlite(conn: sqlite3.Connection, name: str) -> list[i
     return [int(r["collectionID"]) for r in rows]
 
 
-def item_title_sqlite(conn: sqlite3.Connection, item_id: int, title_field_id: int) -> str | None:
-    row = conn.execute(
-        """
-        SELECT v.value
-        FROM itemData d
-        JOIN itemDataValues v ON d.valueID = v.valueID
-        WHERE d.itemID = ? AND d.fieldID = ?
-        """,
-        (item_id, title_field_id),
-    ).fetchone()
-    return str(row["value"]) if row and row["value"] is not None else None
-
-
-def item_type_name_sqlite(conn: sqlite3.Connection, item_id: int) -> str | None:
-    row = conn.execute(
-        """
-        SELECT t.typeName
-        FROM items i
-        JOIN itemTypes t ON i.itemTypeID = t.itemTypeID
-        WHERE i.itemID = ?
-        """,
-        (item_id,),
-    ).fetchone()
-    return str(row["typeName"]) if row else None
-
-
 def attachment_columns(conn: sqlite3.Connection) -> set[str]:
     info = conn.execute("PRAGMA table_info(itemAttachments)").fetchall()
     return {str(r[1]) for r in info}
 
 
-def attachments_for_parent_sqlite(
+def attachments_for_collection_sqlite(
     conn: sqlite3.Connection,
     zotero_dir: Path,
-    parent_item_id: int,
+    collection_id: int,
     cols: set[str],
-) -> list[dict]:
+) -> dict[int, list[dict]]:
     select = """
         SELECT ia.itemID AS attachmentItemID, ia.parentItemID, ia.path, ia.contentType,
                i.key AS attachmentKey
@@ -406,11 +380,13 @@ def attachments_for_parent_sqlite(
     select += """
         FROM itemAttachments ia
         JOIN items i ON i.itemID = ia.itemID
-        WHERE ia.parentItemID = ?
+        JOIN collectionItems ci ON ci.itemID = ia.parentItemID
+        WHERE ci.collectionID = ?
+        ORDER BY ia.parentItemID, ia.itemID
     """
-    rows = conn.execute(select, (parent_item_id,)).fetchall()
+    rows = conn.execute(select, (collection_id,)).fetchall()
 
-    out: list[dict] = []
+    out: dict[int, list[dict]] = {}
     for r in rows:
         lm = None
         if "linkMode" in r.keys() and r["linkMode"] is not None:
@@ -420,7 +396,7 @@ def attachments_for_parent_sqlite(
         path_str = str(raw_path) if raw_path is not None else None
         resolved = resolve_attachment_path(zotero_dir, key, path_str, lm)
         ct = r["contentType"]
-        out.append(
+        out.setdefault(int(r["parentItemID"]), []).append(
             {
                 "attachmentItemID": int(r["attachmentItemID"]),
                 "attachmentKey": key,
@@ -461,13 +437,18 @@ def run_backend_sqlite(
 
             rows = conn.execute(
                 """
-                SELECT ci.itemID
+                SELECT ci.itemID, i.key, t.typeName, v.value AS title
                 FROM collectionItems ci
+                LEFT JOIN items i ON i.itemID = ci.itemID
+                LEFT JOIN itemTypes t ON t.itemTypeID = i.itemTypeID
+                LEFT JOIN itemData d ON d.itemID = ci.itemID AND d.fieldID = ?
+                LEFT JOIN itemDataValues v ON v.valueID = d.valueID
                 WHERE ci.collectionID = ?
                 ORDER BY ci.orderIndex, ci.itemID
                 """,
-                (cid,),
+                (title_fid, cid),
             ).fetchall()
+            attachments = attachments_for_collection_sqlite(conn, zotero_dir, cid, ia_cols)
 
             for r in rows:
                 iid = int(r["itemID"])
@@ -475,15 +456,13 @@ def run_backend_sqlite(
                     continue
                 seen_item.add(iid)
 
-                itype = item_type_name_sqlite(conn, iid) or ""
+                itype = str(r["typeName"] or "")
                 if itype == "attachment":
                     continue
 
-                title = item_title_sqlite(conn, iid, title_fid) or "(no title)"
-                ikey_row = conn.execute("SELECT key FROM items WHERE itemID = ?", (iid,)).fetchone()
-                ikey = str(ikey_row["key"]) if ikey_row else ""
-
-                atts = attachments_for_parent_sqlite(conn, zotero_dir, iid, ia_cols)
+                title = str(r["title"] or "(no title)")
+                ikey = str(r["key"] or "")
+                atts = attachments.get(iid, [])
                 pdfs = [a for a in atts if a.get("contentType") == "application/pdf"]
 
                 items_out.append(
